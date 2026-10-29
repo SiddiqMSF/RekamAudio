@@ -14,13 +14,32 @@ android {
         applicationId = "com.example.rekamaudio"
         minSdk = 29
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 16
+        versionName = "1.3.11"
+
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        // Fixed keystore committed to the repo so every CI build is signed with
+        // the same key and can update-install over the previous release.
+        create("rekamUpload") {
+            storeFile = file("rekam.keystore")
+            storePassword = "rekamaudio"
+            keyAlias = "rekam"
+            keyPassword = "rekamaudio"
+        }
+    }
+
     buildTypes {
+
+        debug {
+            signingConfig = signingConfigs.getByName("rekamUpload")
+        }
 
         release {
             isMinifyEnabled = true
@@ -46,6 +65,9 @@ android {
     }
     buildFeatures {
         compose = true
+        // Exposes VERSION_NAME so the settings screen can show which build is
+        // installed — build numbers are otherwise impossible to tell apart.
+        buildConfig = true
     }
 }
 
@@ -62,6 +84,8 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.ffmpeg.kit.audio)
+    implementation(libs.smart.exception.java)
     
     // Hilt
     implementation(libs.hilt.android)
